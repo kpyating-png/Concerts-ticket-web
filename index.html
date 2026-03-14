@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>คอนเสิร์ตลูกทุ่งไทย หัวใจอีสาน</title>
+    <style>
+        /* การตั้งค่าฟอนต์และการออกแบบพื้นฐาน */
+        @font-face {
+            font-family: 'dawnoraTH';
+            src: url('dawnoraTH.woff2') format('woff2'); /* แก้ไข path ตามไฟล์จริงของคุณ */
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* ฟอนต์มินิมอลสำรอง */
+            background-color: #000;
+            color: #fff;
+            scroll-behavior: smooth;
+        }
+
+        .dawnora { font-family: 'dawnoraTH', serif; }
+        .minimal { font-family: 'Helvetica', 'Arial', sans-serif; font-weight: 300; }
+
+        /* Sidebar Menu */
+        #sidebar {
+            position: fixed;
+            left: -250px;
+            top: 0;
+            width: 250px;
+            height: 100%;
+            background-color: #ff0000;
+            transition: 0.3s;
+            z-index: 1000;
+            padding-top: 60px;
+        }
+
+        #sidebar a {
+            padding: 15px 25px;
+            text-decoration: none;
+            font-size: 18px;
+            color: white;
+            display: block;
+            transition: 0.2s;
+        }
+
+        #sidebar a:hover { background-color: #cc0000; }
+
+        .menu-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            font-size: 30px;
+            cursor: pointer;
+            z-index: 1001;
+            color: white;
+        }
+
+        /* Section Styling */
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 80px 20px;
+            text-align: center;
+            box-sizing: border-box;
+        }
+
+        .active { display: block; }
+
+        /* หน้าแรก */
+        .hero-title { font-size: 4rem; margin-bottom: 10px; }
+        .hero-subtitle { font-size: 2rem; color: #ccc; }
+
+        .btn-red {
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            margin-top: 40px;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+
+        /* การเลือกวันที่และรอบ */
+        .selection-box {
+            background: #1a1a1a;
+            padding: 30px;
+            display: inline-block;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+
+        select {
+            padding: 10px;
+            width: 250px;
+            margin: 10px 0 25px;
+            border-radius: 5px;
+        }
+
+        /* แผนผังที่นั่ง */
+        .seat-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+            max-width: 300px;
+            margin: 30px auto;
+        }
+
+        .seat {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .seat.booked { background-color: #000; border-color: #333; cursor: not-allowed; color: #555; }
+        .seat.selected { background-color: #fff; color: #000; }
+
+        /* Modal ยืนยัน */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            color: black;
+            padding: 20px;
+            z-index: 2000;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 0 20px rgba(255,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="menu-btn" onclick="toggleSidebar()">☰</div>
+
+    <div id="sidebar" class="minimal">
+        <a href="#" onclick="showPage('home')">- หน้าหลัก</a>
+        <a href="#" onclick="showHistory()">- ประวัติการสั่งซื้อ</a>
+    </div>
+
+    <section id="home" class="page active">
+        <h1 class="dawnora hero-title">คอนเสิร์ตลูกทุ่งไทย หัวใจอีสาน</h1>
+        <p class="minimal hero-subtitle">คนยุคใหม่ฮัวใจอีสาน ม่วนฮักหลายกับศิลปินระดับดาวอังคาร</p>
+        <button class="btn-red minimal" onclick="showPage('booking-step-1')">ซื้อบัตรคอนเสิร์ต</button>
+    </section>
+
+    <section id="booking-step-1" class="page minimal">
+        <h2>เลือกวันและรอบการแสดง</h2>
+        <div class="selection-box">
+            <p>วันที่</p>
+            <select id="date-select">
+                <option value="">-- กรุณาเลือกวันที่ --</option>
+                <option value="14 พฤษภาคม">วันที่ 14 พฤษภาคม</option>
+                <option value="15 พฤษภาคม">วันที่ 15 พฤษภาคม</option>
+            </select>
+            <p>รอบการแสดง</p>
+            <select id="time-select">
+                <option value="">-- กรุณาเลือกรอบ --</option>
+                <option value="8.10-15.50">8.10-15.50</option>
+            </select>
+            <br>
+            <button class="btn-red" id="next-btn" onclick="goToSeats()" disabled>ไปต่อ</button>
+        </div>
+    </section>
+
+    <section id="booking-step-2" class="page minimal">
+        <h2 id="seat-page-title">เลือกที่นั่ง</h2>
+        <p>วันที่: <span id="display-date"></span> | รอบ: 8.10-15.50</p>
+        <div class="seat-grid" id="seat-container">
+            </div>
+    </section>
+
+    <section id="history" class="page minimal">
+        <h1 class="dawnora">ประวัติการจองบัตร</h1>
+        <div id="history-content" style="margin-top:30px;">
+            </div>
+        <button class="btn-red" onclick="showPage('home')">กลับหน้าหลัก</button>
+    </section>
+
+    <div id="confirm-modal" class="modal minimal">
+        <p>เลือกตรงนี้หรือไม่?</p>
+        <button class="btn-red" onclick="confirmBooking()">ตกลง</button>
+        <button style="padding:10px;" onclick="cancelBooking()">ยกเลิก</button>
+    </div>
+
+    <script>
+        let selectedSeat = null;
+        let selectedDate = "";
+
+        // ฟังก์ชันเปิด/ปิด Sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.style.left = sidebar.style.left === '0px' ? '-250px' : '0px';
+        }
+
+        // ฟังก์ชันสลับหน้า
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.getElementById('sidebar').style.left = '-250px'; // ปิดเมนูเมื่อเลือกหน้า
+        }
+
+        // เช็คการเลือกเงื่อนไข (วันที่/รอบ)
+        const dateSelect = document.getElementById('date-select');
+        const timeSelect = document.getElementById('time-select');
+        const nextBtn = document.getElementById('next-btn');
+
+        [dateSelect, timeSelect].forEach(el => {
+            el.addEventListener('change', () => {
+                nextBtn.disabled = !(dateSelect.value && timeSelect.value);
+            });
+        });
+
+        // ไปหน้าผังที่นั่ง
+        function goToSeats() {
+            selectedDate = dateSelect.value;
+            document.getElementById('display-date').innerText = selectedDate;
+            renderSeats();
+            showPage('booking-step-2');
+        }
+
+        // สร้างที่นั่ง A1-A15
+        function renderSeats() {
+            const container = document.getElementById('seat-container');
+            container.innerHTML = '';
+            // ดึงข้อมูลที่นั่งที่ถูกจองแล้วจาก LocalStorage (คีย์ตามวันที่)
+            const bookedSeats = JSON.parse(localStorage.getItem('booked_' + selectedDate) || '[]');
+
+            for (let i = 1; i <= 15; i++) {
+                const seatId = 'A' + i;
+                const seat = document.createElement('div');
+                seat.className = 'seat';
+                seat.innerText = seatId;
+                
+                if (bookedSeats.includes(seatId)) {
+                    seat.classList.add('booked');
+                } else {
+                    seat.onclick = () => selectSeat(seatId, seat);
+                }
+                container.appendChild(seat);
+            }
+        }
+
+        function selectSeat(id, element) {
+            selectedSeat = id;
+            document.querySelectorAll('.seat').forEach(s => s.classList.remove('selected'));
+            element.classList.add('selected');
+            document.getElementById('confirm-modal').style.display = 'block';
+        }
+
+        function cancelBooking() {
+            showPage('home');
+            document.getElementById('confirm-modal').style.display = 'none';
+        }
+
+        function confirmBooking() {
+            // บันทึกที่นั่งลง LocalStorage (จำลอง Database)
+            let bookedSeats = JSON.parse(localStorage.getItem('booked_' + selectedDate) || '[]');
+            bookedSeats.push(selectedSeat);
+            localStorage.setItem('booked_' + selectedDate, JSON.stringify(bookedSeats));
+
+            // บันทึกประวัติการสั่งซื้อ
+            let history = JSON.parse(localStorage.getItem('order_history') || '[]');
+            history.push({
+                seat: selectedSeat,
+                date: selectedDate,
+                time: '8.10-15.50',
+                timestamp: new Date().toLocaleString()
+            });
+            localStorage.setItem('order_history', JSON.stringify(history));
+
+            document.getElementById('confirm-modal').style.display = 'none';
+            showHistory();
+        }
+
+        function showHistory() {
+            const content = document.getElementById('history-content');
+            const history = JSON.parse(localStorage.getItem('order_history') || '[]');
+            
+            if (history.length === 0) {
+                content.innerHTML = "<p>ยังไม่มีประวัติการจอง</p>";
+            } else {
+                let html = '<table style="width:100%; max-width:600px; margin:auto; border-collapse:collapse;">';
+                html += '<tr><th>ที่นั่ง</th><th>วันที่</th><th>เวลา</th></tr>';
+                history.forEach(item => {
+                    html += `<tr style="border-bottom: 1px solid #333; height:50px;">
+                                <td>${item.seat}</td>
+                                <td>${item.date}</td>
+                                <td>${item.time}</td>
+                             </tr>`;
+                });
+                html += '</table>';
+                content.innerHTML = html;
+            }
+            showPage('history');
+        }
+    </script>
+</body>
+</html>
